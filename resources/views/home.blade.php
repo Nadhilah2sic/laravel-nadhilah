@@ -23,13 +23,13 @@
             <li>✔ Tanpa antre lama</li><li>✔ Dokter berpengalaman</li><li>✔ Notifikasi status booking</li>
         </ul>
     </div>
-    <div class="relative">
+    <div class="relative flex justify-center">
         <div class="mx-auto aspect-[360/220] w-full max-w-md rounded-3xl bg-white p-4 shadow-sm">
             @include('partials.pets-illustration')
         </div>
-        <div class="absolute -bottom-4 left-4 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-sm">
-            <p class="font-semibold text-slate-800">Jam buka: {{ config('clinic.hours') }}</p>
-            <p class="text-slate-500">{{ config('clinic.address') }}</p>
+        <div class="absolute -bottom-4 rounded-lg border border-slate-200 bg-white px-4 py-2 text-center text-xs shadow-sm whitespace-nowrap">
+            <p class="font-semibold text-slate-800">Jam buka: {{ config('clinic.hours', 'Senin – Sabtu, 08.00 – 20.00 WIB') }}</p>
+            <p class="text-slate-500">Jl. Kayangan No. 29, Pekanbaru, Riau</p>
         </div>
     </div>
 </section>

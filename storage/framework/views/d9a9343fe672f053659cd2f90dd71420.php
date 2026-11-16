@@ -49,5 +49,4 @@
             <?php endif; ?>
         </nav>
     </div>
-</header>
-<?php /**PATH C:\laragon-6.0-minimal\laragon-6.0-minimal\www\laravel-nadhilah\resources\views/partials/navbar.blade.php ENDPATH**/ ?>
+</header><?php /**PATH C:\laragon-6.0-minimal\laragon-6.0-minimal\www\laravel-nadhilah\resources\views/partials/navbar.blade.php ENDPATH**/ ?>
