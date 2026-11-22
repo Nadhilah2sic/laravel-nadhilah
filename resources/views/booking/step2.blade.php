@@ -15,6 +15,12 @@
             <p class="mb-4 text-xs text-slate-500">Langkah 2 dari 3</p>
 
             <p class="label">Pilih dokter</p>
+            {{-- PERBAIKAN #2 (dokter belum tersedia): tampilkan pesan jelas bila tabel dokter kosong --}}
+            @if ($doctors->isEmpty())
+                <div class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+                    Belum ada dokter aktif, jadi jadwal belum bisa dipilih. Silakan hubungi klinik atau coba lagi nanti.
+                </div>
+            @endif
             <div class="grid gap-2 sm:grid-cols-2">
                 @foreach ($doctors as $doctor)
                     <label class="cursor-pointer">

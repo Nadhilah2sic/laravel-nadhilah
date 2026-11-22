@@ -7,7 +7,8 @@
     <title>@yield('title', 'KHP Vet') — {{ config('clinic.name', 'KHP Vet') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased">
+{{-- PERBAIKAN #3 (warna): kelas bg-slate-50 dihapus agar latar biru muda dari app.css (sesuai desain Figma) berlaku --}}
+<body class="min-h-screen flex flex-col text-slate-800 antialiased">
 
     @include('partials.navbar')
 

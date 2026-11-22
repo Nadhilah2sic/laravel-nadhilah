@@ -14,6 +14,12 @@
             <p class="mb-4 text-xs text-slate-500">Langkah 2 dari 3</p>
 
             <p class="label">Pilih dokter</p>
+            
+            <?php if($doctors->isEmpty()): ?>
+                <div class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+                    Belum ada dokter aktif, jadi jadwal belum bisa dipilih. Silakan hubungi klinik atau coba lagi nanti.
+                </div>
+            <?php endif; ?>
             <div class="grid gap-2 sm:grid-cols-2">
                 <?php $__currentLoopData = $doctors; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $doctor): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                     <label class="cursor-pointer">

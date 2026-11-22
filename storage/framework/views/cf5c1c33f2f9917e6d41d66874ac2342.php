@@ -7,7 +7,8 @@
     <title><?php echo $__env->yieldContent('title', 'KHP Vet'); ?> — <?php echo e(config('clinic.name', 'KHP Vet')); ?></title>
     <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased">
+
+<body class="min-h-screen flex flex-col text-slate-800 antialiased">
 
     <?php echo $__env->make('partials.navbar', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
