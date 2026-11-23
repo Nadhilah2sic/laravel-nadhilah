@@ -29,7 +29,9 @@ class AuthenticationTest extends TestCase
     {
         $this->get(route('login'))
             ->assertOk()
-            ->assertSee('Masuk ke PFW Lab');
+            ->assertSee(route('auth.login'), false) // form login mengarah ke route login
+            ->assertSee('name="email"', false)
+            ->assertSee('name="password"', false);
     }
 
     public function test_login_berhasil_ke_dashboard_dan_menyimpan_last_login(): void
