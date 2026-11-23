@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
@@ -23,7 +24,8 @@ class UserController extends Controller
      */
     public function create()
     {
-        return view('admin.user.create');
+        $data['roles'] = User::ROLES;
+        return view('admin.user.create', $data);
     }
 
     /**
@@ -37,6 +39,7 @@ class UserController extends Controller
             $data['name']     = $request->name;
             $data['email']    = $request->email;
             $data['password'] = Hash::make($request->password);
+            $data['role']     = $request->role;
 
             User::create($data);
         } catch (\Throwable $e) {
@@ -57,6 +60,7 @@ class UserController extends Controller
     public function edit(string $id)
     {
         $data['dataUser'] = User::findOrFail($id);
+        $data['roles']    = User::ROLES;
         return view('admin.user.edit', $data);
     }
 
@@ -72,6 +76,7 @@ class UserController extends Controller
         try {
             $user->name  = $request->name;
             $user->email = $request->email;
+            $user->role  = $request->role;
 
             // Password hanya diganti bila diisi
             if ($request->filled('password')) {
@@ -96,6 +101,11 @@ class UserController extends Controller
     public function destroy(string $id)
     {
         $user = User::findOrFail($id);
+
+        // Cegah Super Admin menghapus akunnya sendiri (akan langsung kehilangan akses)
+        if ($user->id === Auth::id()) {
+            return redirect()->route('user.index')->with('error', 'Anda tidak dapat menghapus akun yang sedang digunakan.');
+        }
 
         try {
             $user->delete();
@@ -126,6 +136,7 @@ class UserController extends Controller
                 'min:8',
                 'confirmed',
             ],
+            'role'     => ['required', Rule::in(User::ROLES)],
         ];
     }
 
@@ -140,6 +151,8 @@ class UserController extends Controller
             'password.required'  => 'Password wajib diisi.',
             'password.min'       => 'Password minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'role.required'      => 'Role wajib dipilih.',
+            'role.in'            => 'Role yang dipilih tidak valid.',
         ];
     }
 }

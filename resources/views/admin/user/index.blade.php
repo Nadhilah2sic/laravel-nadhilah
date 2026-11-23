@@ -26,6 +26,7 @@
                                     <th class="border-0">#</th>
                                     <th class="border-0">Name</th>
                                     <th class="border-0">Email</th>
+                                    <th class="border-0">Role</th>
                                     <th class="border-0">Dibuat</th>
                                     <th class="border-0 rounded-end">Action</th>
                                 </tr>
@@ -36,6 +37,9 @@
                                         <td>{{ $loop->iteration }}</td>
                                         <td>{{ $item->name }}</td>
                                         <td>{{ $item->email }}</td>
+                                        <td>
+                                            <span class="badge {{ $item->role === 'Super Admin' ? 'bg-primary' : 'bg-secondary' }}">{{ $item->role }}</span>
+                                        </td>
                                         <td>{{ $item->created_at?->format('d M Y H:i') }}</td>
                                         <td>
                                             <a href="{{ route('user.edit', $item->id) }}" class="btn btn-info btn-sm">
@@ -68,7 +72,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="5" class="text-center text-muted py-4">Belum ada data user.</td>
+                                        <td colspan="6" class="text-center text-muted py-4">Belum ada data user.</td>
                                     </tr>
                                 @endforelse
                             </tbody>

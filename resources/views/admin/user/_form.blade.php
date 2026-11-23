@@ -4,6 +4,7 @@
       $action  : URL tujuan form
       $method  : 'POST' (create) atau 'PUT' (edit)
       $user    : model User (hanya pada edit)
+      $roles   : daftar role yang bisa dipilih (dikirim controller)
 --}}
 @php
     $isEdit = isset($user);
@@ -35,6 +36,20 @@
                     class="form-control @error('email') is-invalid @enderror"
                     value="{{ old('email', $user->email ?? '') }}" required>
                 @error('email')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <!-- Role -->
+            <div class="mb-3">
+                <label for="role" class="form-label">Role</label>
+                <select id="role" name="role" class="form-select @error('role') is-invalid @enderror" required>
+                    <option value="" disabled @selected(! old('role', $user->role ?? ''))>-- Pilih role --</option>
+                    @foreach ($roles as $role)
+                        <option value="{{ $role }}" @selected(old('role', $user->role ?? '') === $role)>{{ $role }}</option>
+                    @endforeach
+                </select>
+                @error('role')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
