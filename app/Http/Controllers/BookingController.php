@@ -235,4 +235,90 @@ class BookingController extends Controller
     {
         return view('booking.show', ['booking' => $this->own($booking)]);
     }
+
+    public function cancel(Booking $booking)
+    {
+        $this->own($booking);
+
+        if (! $booking->can_cancel) {
+            return back()->with('error', 'Booking ini tidak dapat dibatalkan.');
+        }
+
+        $booking->update(['status' => 'cancelled']);
+
+        return redirect()->route('booking.show', $booking)->with('success', 'Booking berhasil dibatalkan.');
+    }
+
+    /* ------------------------------------------------------------------ *
+     |  Ubah (jadwal ulang) & hapus booking oleh pemilik
+     * ------------------------------------------------------------------ */
+    public function edit(Booking $booking)
+    {
+        $this->own($booking);
+
+        if (! $booking->can_edit) {
+            return redirect()->route('booking.show', $booking)
+                ->with('error', 'Booking hanya dapat diubah selama masih menunggu konfirmasi.');
+        }
+
+        $doctors = Doctor::active()->with('schedules')->withAvg('ratings', 'stars')->get();
+
+        return view('booking.edit', compact('booking', 'doctors'));
+    }
+
+    public function update(Request $request, Booking $booking)
+    {
+        $this->own($booking);
+
+        if (! $booking->can_edit) {
+            return redirect()->route('booking.show', $booking)
+                ->with('error', 'Booking hanya dapat diubah selama masih menunggu konfirmasi.');
+        }
+
+        $data = $request->validate([
+            'doctor_id' => ['required', Rule::exists('doctors', 'id')->where('is_active', true)],
+            'booking_date' => ['required', 'date', 'after_or_equal:today', 'before_or_equal:'.now()->addDays(60)->toDateString()],
+            'booking_time' => ['required', 'date_format:H:i'],
+            'complaint' => ['required', 'string', 'max:1000'],
+            'notes' => ['nullable', 'string', 'max:500'],
+        ], [
+            'doctor_id.required' => 'Pilih dokter terlebih dahulu.',
+            'booking_date.required' => 'Pilih tanggal kunjungan.',
+            'booking_date.after_or_equal' => 'Tanggal tidak boleh sebelum hari ini.',
+            'booking_time.required' => 'Pilih jam kunjungan.',
+            'complaint.required' => 'Keluhan utama wajib diisi.',
+        ]);
+
+        try {
+            DB::transaction(function () use ($data, $booking) {
+                $doctor = Doctor::whereKey($data['doctor_id'])->lockForUpdate()->firstOrFail();
+
+                // Jam miliknya sendiri tidak dihitung sebagai terisi.
+                if (! in_array($data['booking_time'], $doctor->availableSlots($data['booking_date'], $booking->id), true)) {
+                    throw ValidationException::withMessages([
+                        'booking_time' => 'Jam tersebut tidak tersedia. Silakan pilih jam lain.',
+                    ]);
+                }
+
+                $booking->update($data);
+            });
+        } catch (ValidationException $e) {
+            return back()->withErrors($e->errors())->withInput();
+        }
+
+        return redirect()->route('booking.show', $booking)->with('success', 'Booking berhasil diperbarui.');
+    }
+
+    public function destroy(Booking $booking)
+    {
+        $this->own($booking);
+
+        if (! $booking->can_delete) {
+            return back()->with('error', 'Hanya booking yang dibatalkan atau ditolak yang dapat dihapus. Batalkan dulu bila masih aktif.');
+        }
+
+        $booking->delete();
+
+        return redirect()->route('booking.history')->with('success', 'Booking berhasil dihapus dari riwayat.');
+    }
 }

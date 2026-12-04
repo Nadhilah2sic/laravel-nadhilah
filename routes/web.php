@@ -60,7 +60,11 @@ Route::middleware(['auth', 'role:owner'])->group(function () {
 
     // Detail, ubah, batalkan, hapus booking
     Route::get('/booking/{booking}/berhasil', [BookingController::class, 'success'])->name('booking.success');
+    Route::get('/booking/{booking}/ubah', [BookingController::class, 'edit'])->name('booking.edit');
+    Route::post('/booking/{booking}/batal', [BookingController::class, 'cancel'])->name('booking.cancel');
     Route::get('/booking/{booking}', [BookingController::class, 'show'])->name('booking.show');
+    Route::put('/booking/{booking}', [BookingController::class, 'update'])->name('booking.update');
+    Route::delete('/booking/{booking}', [BookingController::class, 'destroy'])->name('booking.destroy');
 });
 
 /*
