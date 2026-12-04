@@ -1,58 +1,90 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# KHP Vet — Sistem Booking Klinik Hewan
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web booking klinik hewan (Laravel 13 + Blade + Tailwind CSS 4 + MySQL), dibuat mengikuti desain
+"Pemilik desktop": beranda, registrasi, login, dashboard, form booking 3 langkah, detail booking,
+dan penilaian dokter.
 
-## About Laravel
+> **Catatan:** project ini **hanya berisi tampilan pelanggan (pemilik hewan)**. Panel admin sudah dipisah
+> dan tidak ada lagi di sini. Akun dengan peran `admin` tidak dapat login di aplikasi ini. Data dokter, jadwal,
+> status booking, dan nomor antrian dikelola oleh aplikasi admin dan dibaca dari database yang sama.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Pemilik hewan**
+- Beranda (landing), registrasi, login/logout
+- Dashboard: statistik, kunjungan terdekat + nomor antrian, daftar hewan kesayangan
+- Form booking 3 langkah: Data hewan → Dokter & jadwal → Konfirmasi
+  - pilih hewan tersimpan atau tambah hewan baru (otomatis tersimpan)
+  - jam kosong dihitung dari jadwal dokter; jam yang sudah diambil tidak muncul
+- Halaman "Booking berhasil", detail booking (menunggu / disetujui + nomor antrian / ditolak / dibatalkan / selesai)
+- Batalkan booking, riwayat booking dengan filter status
+- Penilaian dokter (bintang 1–5 + ulasan) → halaman terima kasih
+- Jadwal dokter (publik)
+- **Kelola data hewan: tambah, ubah, hapus**
+- **Ubah booking** (dokter / tanggal / jam / keluhan) selama masih *menunggu konfirmasi*
+- **Hapus booking** dari riwayat (hanya yang *dibatalkan* atau *ditolak*)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Cara menjalankan
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Buat database MySQL kosong bernama `khp_vet` (sesuaikan `DB_*` di `.env` bila perlu), lalu:
 
-## Contributing
+```bash
+php artisan migrate --seed
+npm install
+npm run dev          # terminal 1
+php artisan serve    # terminal 2  → http://localhost:8000
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Untuk produksi / bila tidak ingin menjalankan `npm run dev`: `npm run build` (cukup sekali, lalu hanya `php artisan serve`).
 
-## Code of Conduct
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Urutan setup agar booking & jadwal dokter berjalan
 
-## Security Vulnerabilities
+1. Nyalakan MySQL (Laragon → Start All), pastikan database `khp_vet` ada.
+2. `php artisan migrate` lalu `php artisan db:seed` (mengisi 3 dokter + jadwal + 1 pemilik contoh; aman diulang).
+3. `npm run build` (wajib setelah ada perubahan tampilan).
+4. Pastikan (lewat aplikasi admin atau seeder) ada dokter berstatus *aktif* dengan minimal satu hari praktik.
+5. Login sebagai pemilik → buat booking. Jam hanya muncul pada hari praktik dokter.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Pemecahan masalah
 
-## License
+**Error `Unable to locate file in Vite manifest: resources/css/app.css`**
+Artinya aset CSS/JS belum di-build. Jalankan salah satu:
+```bash
+npm install
+npm run build     # sekali saja, setelah itu cukup php artisan serve
+# atau, saat mengembangkan:
+npm run dev       # biarkan terminal ini tetap terbuka
+```
+Jika Anda mengubah tampilan (file di `resources/`), jalankan `npm run build` lagi.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+**Error koneksi database (`SQLSTATE[HY000] [1049] Unknown database`)**
+Buat database `khp_vet` terlebih dahulu (Laragon → Database → buat baru), pastikan MySQL menyala, lalu `php artisan migrate --seed`.
+
+## Akun contoh (dari seeder)
+
+| Peran | Email | Kata sandi |
+|-------|-------|-----------|
+| Pemilik | nadhila@khpvet.test | password |
+
+Ganti kata sandi ini sebelum dipakai di server sungguhan.
+
+## Alur uji cepat
+1. Login sebagai pemilik → **Buat Booking Baru** → ikuti 3 langkah → kirim.
+2. Booking berstatus *menunggu*; setelah disetujui di aplikasi admin, detail booking menampilkan nomor antrian.
+3. Setelah kunjungan selesai, pemilik → detail booking → **Beri Penilaian**.
+
+Jalankan tes: `php artisan test`
+
+## Struktur singkat
+- `app/Models` — User, Pet, Doctor, DoctorSchedule, Booking, Rating
+- `app/Http/Controllers` — Auth, Home, OwnerDashboard, Pet, Booking, Rating
+- `app/Http/Middleware/EnsureRole.php` — pembatas akses peran `owner`
+- `config/clinic.php` — nama, alamat, nomor WhatsApp klinik (ubah sesuai kebutuhan)
+- `resources/views` — Blade; `booking/` untuk wizard
