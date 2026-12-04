@@ -4,10 +4,22 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\QuestionController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+/*
+|--------------------------------------------------------------------------
+| GUEST - halaman publik (tanpa login)
+|--------------------------------------------------------------------------
+| Data dokter yang dikelola admin (tambah / ubah / hapus) tampil di sini:
+| beranda menampilkan 3 dokter aktif, "Jadwal Dokter" menampilkan semuanya.
+*/
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/jadwal-dokter', [HomeController::class, 'schedule'])->name('schedule');
+Route::get('/home', fn () => redirect()->route('home'));
 
+/*
+|--------------------------------------------------------------------------
+| Sisa rute praktikum (tidak terkait klinik)
+|--------------------------------------------------------------------------
+*/
 Route::get('/mahasiswa', function () {
     return 'Hallo Mahasiswa';
 });
@@ -28,10 +40,8 @@ Route::get('/about', function () {
     return view('halaman-about');
 });
 
-Route::get('/home', [HomeController::class, 'index']);
-
 Route::post('question/store', [QuestionController::class, 'store'])
-		->name('question.store');
+    ->name('question.store');
 
 Route::get('/question', [QuestionController::class, 'index'])
-		->name('question.index');
+    ->name('question.index');
