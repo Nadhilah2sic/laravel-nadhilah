@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\OwnerDashboardController;
 use App\Http\Controllers\QuestionController;
 use Illuminate\Support\Facades\Route;
 
@@ -29,6 +30,15 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::post('/keluar', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+/*
+|--------------------------------------------------------------------------
+| PEMILIK HEWAN - wajib login sebagai pemilik
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:owner'])->group(function () {
+    Route::get('/dashboard', OwnerDashboardController::class)->name('dashboard');
+});
 
 /*
 |--------------------------------------------------------------------------
