@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BookingController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OwnerDashboardController;
 use App\Http\Controllers\PetController;
@@ -46,6 +47,18 @@ Route::middleware(['auth', 'role:owner'])->group(function () {
     Route::get('/hewan/{pet}/ubah', [PetController::class, 'edit'])->name('pets.edit');
     Route::put('/hewan/{pet}', [PetController::class, 'update'])->name('pets.update');
     Route::delete('/hewan/{pet}', [PetController::class, 'destroy'])->name('pets.destroy');
+
+    // Booking 3 langkah (rute statis harus di atas rute {booking})
+    Route::get('/booking/baru', [BookingController::class, 'createPet'])->name('booking.create');
+    Route::post('/booking/baru', [BookingController::class, 'storePet'])->name('booking.store-pet');
+    Route::get('/booking/jadwal', [BookingController::class, 'schedule'])->name('booking.schedule');
+    Route::post('/booking/jadwal', [BookingController::class, 'storeSchedule'])->name('booking.store-schedule');
+    Route::get('/booking/slot', [BookingController::class, 'slots'])->name('booking.slots');
+    Route::get('/booking/konfirmasi', [BookingController::class, 'confirm'])->name('booking.confirm');
+    Route::post('/booking', [BookingController::class, 'store'])->name('booking.store');
+
+    // Detail, ubah, batalkan, hapus booking
+    Route::get('/booking/{booking}/berhasil', [BookingController::class, 'success'])->name('booking.success');
 });
 
 /*
