@@ -6,6 +6,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OwnerDashboardController;
 use App\Http\Controllers\PetController;
 use App\Http\Controllers\QuestionController;
+use App\Http\Controllers\RatingController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -65,6 +66,11 @@ Route::middleware(['auth', 'role:owner'])->group(function () {
     Route::get('/booking/{booking}', [BookingController::class, 'show'])->name('booking.show');
     Route::put('/booking/{booking}', [BookingController::class, 'update'])->name('booking.update');
     Route::delete('/booking/{booking}', [BookingController::class, 'destroy'])->name('booking.destroy');
+
+    // Penilaian dokter
+    Route::get('/booking/{booking}/nilai', [RatingController::class, 'create'])->name('rating.create');
+    Route::post('/booking/{booking}/nilai', [RatingController::class, 'store'])->name('rating.store');
+    Route::get('/booking/{booking}/terima-kasih', [RatingController::class, 'thanks'])->name('rating.thanks');
 });
 
 /*
