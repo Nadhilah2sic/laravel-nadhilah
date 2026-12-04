@@ -56,9 +56,11 @@ Route::middleware(['auth', 'role:owner'])->group(function () {
     Route::get('/booking/slot', [BookingController::class, 'slots'])->name('booking.slots');
     Route::get('/booking/konfirmasi', [BookingController::class, 'confirm'])->name('booking.confirm');
     Route::post('/booking', [BookingController::class, 'store'])->name('booking.store');
+    Route::get('/booking/riwayat', [BookingController::class, 'history'])->name('booking.history');
 
     // Detail, ubah, batalkan, hapus booking
     Route::get('/booking/{booking}/berhasil', [BookingController::class, 'success'])->name('booking.success');
+    Route::get('/booking/{booking}', [BookingController::class, 'show'])->name('booking.show');
 });
 
 /*

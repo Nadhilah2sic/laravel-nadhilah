@@ -215,4 +215,24 @@ class BookingController extends Controller
     {
         return view('booking.success', ['booking' => $this->own($booking)]);
     }
+
+    public function history(Request $request)
+    {
+        $filter = $request->query('status');
+
+        $bookings = $request->user()->bookings()
+            ->with(['pet', 'doctor', 'rating'])
+            ->when($filter, fn ($q) => $q->where('status', $filter))
+            ->latest('booking_date')
+            ->latest('booking_time')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('booking.history', compact('bookings', 'filter'));
+    }
+
+    public function show(Booking $booking)
+    {
+        return view('booking.show', ['booking' => $this->own($booking)]);
+    }
 }
