@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OwnerDashboardController;
+use App\Http\Controllers\PetController;
 use App\Http\Controllers\QuestionController;
 use Illuminate\Support\Facades\Route;
 
@@ -38,6 +39,13 @@ Route::post('/keluar', [AuthController::class, 'logout'])->middleware('auth')->n
 */
 Route::middleware(['auth', 'role:owner'])->group(function () {
     Route::get('/dashboard', OwnerDashboardController::class)->name('dashboard');
+
+    // Data hewan: tambah, ubah, hapus
+    Route::get('/hewan', [PetController::class, 'index'])->name('pets.index');
+    Route::post('/hewan', [PetController::class, 'store'])->name('pets.store');
+    Route::get('/hewan/{pet}/ubah', [PetController::class, 'edit'])->name('pets.edit');
+    Route::put('/hewan/{pet}', [PetController::class, 'update'])->name('pets.update');
+    Route::delete('/hewan/{pet}', [PetController::class, 'destroy'])->name('pets.destroy');
 });
 
 /*
